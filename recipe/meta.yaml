@@ -44,6 +44,8 @@
 {% set openmp_pkg = "llvm-openmp" %}
 {% set openmp_mutex = "- _openmp_mutex * *_llvm" %}
 {% if win or 'conda-forge' not in my_channel_targets %}
+{% set openmp_pkg = "intel-openmp " ~ openmp_version.split('.')[0] ~ ".*" %}
+# There is no mutex for intel-openmp, so we don't need it
 {% set openmp_mutex = "" %}
 {% endif %}
 
@@ -781,6 +783,11 @@ outputs:
       run:
         - {{ pin_subpackage('mkl-include', exact=True) }}
         - tbb {{ tbb_version.split('.')[0] }}.*
+        {% if win or 'conda-forge' not in my_channel_targets %}
+        - intel-openmp {{ openmp_version.split('.')[0] }}.*
+        {% else %}
+        - llvm-openmp
+        {% endif %}
         {% if 'conda-forge' not in my_channel_targets %}
         - blas * mkl
         {% endif %}
